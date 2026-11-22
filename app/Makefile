@@ -8,7 +8,7 @@ build-css:
 	npm run build:css
 
 render-start: setup
-	java -jar build/libs/app-1.0-SNAPSHOT-all.jar
+	./build/install/app/bin/app
 
 start:
 	npx --no concurrently --kill-others --names css,app \
