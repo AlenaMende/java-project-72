@@ -37,3 +37,9 @@ bin/
 
 ### Ascinema ###
 *.cast
+
+node_modules/
+app/src/main/resources/static/css/main.css
+jte-classes
+
+mise.toml
