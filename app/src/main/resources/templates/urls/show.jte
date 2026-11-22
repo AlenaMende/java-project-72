@@ -16,7 +16,7 @@
         </tr>
         <tr class="border-b">
             <td class="p-2 font-medium">Дата создания</td>
-            <td class="p-2">${url.getCreatedAt().toLocalDateTime().toLocalDate()}</td>
+            <td class="p-2">${url.getCreatedAt().toLocalDateTime().toLocalDate().toString()}</td>
         </tr>
     </tbody>
 </table>

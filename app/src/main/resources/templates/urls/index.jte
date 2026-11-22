@@ -17,7 +17,7 @@
         <tr class="border-b">
             <td class="p-2">${url.getId()}</td>
             <td class="p-2"><a href="/urls/${url.getId()}" class="text-blue-600">${url.getName()}</a></td>
-            <td class="p-2">${url.getCreatedAt().toLocalDateTime().toLocalDate()}</td>
+            <td class="p-2">${url.getCreatedAt().toLocalDateTime().toLocalDate().toString()}</td>
         </tr>
         @endfor
     </tbody>

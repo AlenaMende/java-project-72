@@ -137,9 +137,13 @@ public class App {
 
             config.routes.get("/urls/{id}", ctx -> {
                 var id = ctx.pathParamAsClass("id", Long.class).get();
-                var url = new UrlRepository().findById(id).orElseThrow();
+                var url = new UrlRepository().findById(id);
+                if (url.isEmpty()) {
+                    ctx.status(404).result("Not found");
+                    return;
+                }
                 ctx.render("urls/show.jte", Map.of(
-                        "url", url,
+                        "url", url.get(),
                         "flashMessage", takeFlash(ctx)
                 ));
             });
