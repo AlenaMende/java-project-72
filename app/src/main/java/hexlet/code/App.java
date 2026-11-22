@@ -2,6 +2,10 @@ package hexlet.code;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import hexlet.code.repository.BaseRepository;
+import hexlet.code.model.Url;
+import hexlet.code.repository.UrlRepository;
+import hexlet.code.util.UrlParser;
 import io.javalin.Javalin;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,9 +23,13 @@ import gg.jte.resolve.DirectoryCodeResolver;
 import gg.jte.resolve.ResourceCodeResolver;
 import io.javalin.http.staticfiles.Location;
 import io.javalin.rendering.template.JavalinJte;
+import io.javalin.http.Context;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
+
+import static hexlet.code.util.UrlParser.normalizeUrl;
 
 public class App {
 
@@ -88,9 +96,60 @@ public class App {
             }
 
             config.routes.get("/", ctx -> {
-                ctx.render("index.jte", java.util.Map.of("flashMessage", ""));
+                ctx.render("index.jte", Map.of("flashMessage", takeFlash(ctx)));
+            });
+
+            config.routes.post("/urls", ctx -> {
+                var input = ctx.formParam("url");
+                String normalized;
+                try {
+                    normalized = normalizeUrl(input);
+                } catch (Exception e) {
+                    ctx.status(422);
+                    ctx.render("index.jte", java.util.Map.of(
+                            "flashMessage", "Некорректный URL",
+                            "flashType", "error"
+                    ));
+                    return;
+                }
+
+                var repo = new UrlRepository();
+                var existing = repo.findByName(normalized);
+                if (existing.isPresent()) {
+                    ctx.sessionAttribute("flash", "Страница уже существует");
+                    ctx.redirect("/urls/" + existing.get().getId());
+                    return;
+                }
+
+                var url = new Url(normalized);
+                repo.save(url);
+                ctx.sessionAttribute("flash", "Страница успешно добавлена");
+                ctx.redirect("/urls/" + url.getId());
+            });
+
+            config.routes.get("/urls", ctx -> {
+                var urls = new UrlRepository().findAll();
+                ctx.render("urls/index.jte", Map.of(
+                        "urls", urls,
+                        "flashMessage", takeFlash(ctx)
+                ));
+            });
+
+            config.routes.get("/urls/{id}", ctx -> {
+                var id = ctx.pathParamAsClass("id", Long.class).get();
+                var url = new UrlRepository().findById(id).orElseThrow();
+                ctx.render("urls/show.jte", Map.of(
+                        "url", url,
+                        "flashMessage", takeFlash(ctx)
+                ));
             });
         });
+    }
+
+    private static String takeFlash(Context ctx) {
+        String  flash = (String) ctx.sessionAttribute("flash");
+        ctx.sessionAttribute("flash", null);
+        return flash != null ? flash : "";
     }
 
     private static String readResourceFile(String fileName) throws IOException {

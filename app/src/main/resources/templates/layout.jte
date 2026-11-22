@@ -1,6 +1,7 @@
 @import gg.jte.Content
 @param String title
 @param Content content
+@param String flashMessage
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -17,6 +18,11 @@
         </div>
     </nav>
     <main class="container mx-auto p-4">
+        @if(flashMessage != null && !flashMessage.isBlank())
+            <div role="alert" class="mb-4 rounded bg-blue-100 p-4 text-blue-700">
+                ${flashMessage}
+            </div>
+        @endif
         ${content}
     </main>
 </body>

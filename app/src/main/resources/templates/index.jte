@@ -1,7 +1,7 @@
 @param String flashMessage
 
-@template.layout(title = "Анализатор страниц", content = @`
-<div class="mx-auto max-w-3xl rounded-lg border border-gray-200 bg-gray-50 p-10">
+@template.layout(title = "Анализатор страниц", flashMessage = flashMessage, content = @`
+    <div class="mx-auto max-w-3xl rounded-lg border border-gray-200 bg-gray-50 p-10">
     @if(flashMessage != null && !flashMessage.isBlank())
         <div role="alert" class="mb-4 rounded bg-blue-100 p-4 text-blue-700">
             ${flashMessage}
