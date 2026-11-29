@@ -44,8 +44,8 @@ jobs:
 
       - name: Check coverage file
         run: |
-      ls -lh ./app/build/reports/jacoco/test/jacocoTestReport.xml
-      head -5 ./app/build/reports/jacoco/test/jacocoTestReport.xml
+         ls -lh ./app/build/reports/jacoco/test/jacocoTestReport.xml
+         head -5 ./app/build/reports/jacoco/test/jacocoTestReport.xml
 
       - name: Generate coverage badge
         uses: H3nSte1n/coverage-badge-creator@v2
