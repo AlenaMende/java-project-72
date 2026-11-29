@@ -38,10 +38,10 @@ jobs:
       - name: Run tests with coverage
         run: ./gradlew clean test jacocoTestReport
 
-      - name: Verify coverage file
+      - name: Verify coverage CSV
         run: |
           echo "PWD: $(pwd)"
-          find . -name "jacocoTestReport.xml" -type f
+          find . -name "jacocoTestReport.csv" -type f
           ls -lh build/reports/jacoco/test/ || true
 
       - name: Sonar analyze
@@ -49,10 +49,20 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: ./gradlew sonar
 
-      - name: Generate coverage badge
-        uses: H3nSte1n/coverage-badge-creator@v2
+      - name: Generate JaCoCo Badge
+        uses: cicirello/jacoco-badge-generator@v2
         with:
-          format: cobertura
-          coverage-file-path: ./app/build/reports/jacoco/test/jacocoTestReport.xml
-          commit: true
+          jacoco-csv-file: ./app/build/reports/jacoco/test/jacocoTestReport.csv
+          badges-directory: .github/badges
+          generate-coverage-badge: true
+          coverage-badge-filename: jacoco.svg
 
+      - name: Commit coverage badge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .github/badges/jacoco.svg
+          git diff --quiet && git diff --staged --quiet || \
+            git commit -m "Update coverage badge"
+          git push
+        working-directory: .
