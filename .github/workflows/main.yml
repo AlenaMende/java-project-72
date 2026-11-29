@@ -46,7 +46,7 @@ jobs:
         uses: H3nSte1n/coverage-badge-creator@v2
         with:
           format: cobertura
-          coverage-file-path: ./build/reports/jacoco/test/jacocoTestReport.xml
+          coverage-file-path: ./app/build/reports/jacoco/test/jacocoTestReport.xml
           commit: true
 
     permissions:
