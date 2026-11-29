@@ -8,8 +8,11 @@ on:
 
 jobs:
   build:
-    name: Build and analyze
+    name: Build, test and coverage
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
 
     defaults:
       run:
@@ -28,24 +31,23 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-disabled: true
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
       - name: Run tests with coverage
-        run: ./gradlew test jacocoTestReport
+        run: ./gradlew clean test jacocoTestReport
 
-      - name: Build and analyze
+      - name: Verify coverage file
+        run: |
+          echo "PWD: $(pwd)"
+          find . -name "jacocoTestReport.xml" -type f
+          ls -lh build/reports/jacoco/test/ || true
+
+      - name: Sonar analyze
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: ./gradlew build sonar
-
-      - name: Check coverage file
-        run: |
-         ls -lh ./app/build/reports/jacoco/test/jacocoTestReport.xml
-         head -5 ./app/build/reports/jacoco/test/jacocoTestReport.xml
+        run: ./gradlew sonar
 
       - name: Generate coverage badge
         uses: H3nSte1n/coverage-badge-creator@v2
@@ -54,5 +56,3 @@ jobs:
           coverage-file-path: ./app/build/reports/jacoco/test/jacocoTestReport.xml
           commit: true
 
-    permissions:
-      contents: write
