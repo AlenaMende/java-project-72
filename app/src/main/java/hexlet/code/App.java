@@ -6,9 +6,13 @@ import hexlet.code.repository.BaseRepository;
 import hexlet.code.model.Url;
 import hexlet.code.repository.UrlRepository;
 import hexlet.code.util.UrlParser;
+import hexlet.code.model.UrlCheck;
+import hexlet.code.repository.UrlCheckRepository;
+import hexlet.code.util.HtmlParser;
 import io.javalin.Javalin;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import kong.unirest.Unirest;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -28,6 +32,7 @@ import io.javalin.http.Context;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.HashMap;
 
 import static hexlet.code.util.UrlParser.normalizeUrl;
 
@@ -128,9 +133,19 @@ public class App {
             });
 
             config.routes.get("/urls", ctx -> {
-                var urls = new UrlRepository().findAll();
+                var urlRepo = new UrlRepository();
+                var checkRepo = new UrlCheckRepository();
+                var urls = urlRepo.findAll();
+
+                var latestChecks = new HashMap<Long, UrlCheck>();
+                for (var url : urls) {
+                    checkRepo.findLatestByUrlId(url.getId())
+                            .ifPresent(check -> latestChecks.put(url.getId(), check));
+                }
+
                 ctx.render("urls/index.jte", Map.of(
                         "urls", urls,
+                        "latestChecks", latestChecks,
                         "flashMessage", takeFlash(ctx)
                 ));
             });
@@ -142,10 +157,53 @@ public class App {
                     ctx.status(404).result("Not found");
                     return;
                 }
+                var checks = new UrlCheckRepository().findByUrlId(id);
                 ctx.render("urls/show.jte", Map.of(
                         "url", url.get(),
+                        "checks", checks,
                         "flashMessage", takeFlash(ctx)
                 ));
+            });
+
+            config.routes.post("/urls/{id}/checks", ctx -> {
+                var urlId = ctx.pathParamAsClass("id", Long.class).get();
+                var urlRepo = new UrlRepository();
+                var urlOpt = urlRepo.findById(urlId);
+
+                if (urlOpt.isEmpty()) {
+                    ctx.status(404).result("Not found");
+                    return;
+                }
+
+                var url = urlOpt.get();
+                var checkRepo = new UrlCheckRepository();
+
+                try {
+                    var response = Unirest.get(url.getName()).asString();
+                    var statusCode = response.getStatus();
+
+                    if (statusCode >= 400) {
+                        ctx.sessionAttribute("flash", "Произошла ошибка при проверке");
+                        ctx.redirect("/urls/" + urlId);
+                        return;
+                    }
+
+                    var parsed = HtmlParser.parse(response.getBody());
+                    var check = new UrlCheck();
+                    check.setUrlId(urlId);
+                    check.setStatusCode(statusCode);
+                    check.setTitle(parsed.getTitle());
+                    check.setH1(parsed.getH1());
+                    check.setDescription(parsed.getDescription());
+                    checkRepo.save(check);
+
+                    ctx.sessionAttribute("flash", "Страница успешно проверена");
+                    ctx.redirect("/urls/" + urlId);
+                } catch (Exception e) {
+                    log.error("Check failed for url {}", urlId, e);
+                    ctx.sessionAttribute("flash", "Произошла ошибка при проверке");
+                    ctx.redirect("/urls/" + urlId);
+                }
             });
         });
     }
