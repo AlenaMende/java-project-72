@@ -1,40 +1,62 @@
-# Анализатор страниц (Java)
+# Page Analyzer (Java)
 
 [![hexlet-check](https://github.com/AlenaMende/java-project-72/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/AlenaMende/java-project-72/actions)
 [![Java CI](https://github.com/AlenaMende/java-project-72/actions/workflows/main.yml/badge.svg)](https://github.com/AlenaMende/java-project-72/actions/workflows/main.yml)
-
 ![Coverage](.github/badges/jacoco.svg)
 
+**Page Analyzer** is a Java web application (Javalin) that checks websites for SEO fitness. It stores URLs in a database, performs HTTP requests to the page, and extracts key SEO metadata: `<title>`, `<h1>`, and `<meta name="description">`.
 
-## Render
+
+## Demo
+Deployed on Render: 
 ```bash
 Available at your primary URL https://java-project-72-gfmk.onrender.com
 ```
 
+## Features
+- Add URLs with normalization (only `protocol://host[:port]`)
+- URL uniqueness check (re-adding does not create a duplicate)
+- Run an SEO check on a website with a single button
+- Extract `title`, `h1`, `description` from the HTML page (Jsoup)
+- List all URLs with the date of the last check and response code
+- URL detail page with check history (values truncated to 200 characters)
+- Flash messages for success and errors
+- PostgreSQL support (production) and H2 (local/tests)
 
-Создадите полноценное веб-приложение, которое выполняет запросы по сети и сохраняет данные в базу данных. Настроите CI и выполните деплой.
+## Technologies 
 
-Учебный проект Хекслета: https://ru.hexlet.io/programs/java
-Как это должно работать: https://files.hexlet.app/a/f9wlja
+| Language | Java 21 |
+| Web framework | Javalin 7 |
+| Templating | JTE |
+| DB (prod) | PostgreSQL |
+| DB (dev/test) | H2 (in-memory) |
+| Connection pool | HikariCP |
+| HTTP client | Unirest |
+| HTML parser | Jsoup |
+| Styles | Tailwind CSS |
+| Tests | JUnit 5, AssertJ, Javalin TestTools, MockWebServer |
+| CI/CD | GitHub Actions, JaCoCo, Render |
 
-## Стек
 
-- Java
+### Requirements
 
-## Установка
+- Java 21
+- Node.js 20+ (for building Tailwind CSS)
+- Make
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+### Install and Run
 
 ```bash
+# Clone the repository
 git clone https://github.com/AlenaMende/java-project-72.git
-cd java-project-72
-```
+cd java-project-72/app
 
-## Использование
+# Build styles and distribution
+make build
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+# Start the application
+make render-start
 
----
 
 <details>
 <summary>Автоматические тесты Хекслета</summary>
