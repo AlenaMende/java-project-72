@@ -7,7 +7,7 @@ build-css:
 	npm ci
 	npm run build:css
 
-render-start: setup
+render-start:
 	./build/install/app/bin/app
 
 start:
