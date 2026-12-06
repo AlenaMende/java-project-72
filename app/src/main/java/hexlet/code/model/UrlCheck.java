@@ -67,4 +67,20 @@ public class UrlCheck {
     public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
     }
+
+    public String getTruncatedH1() {
+        return truncate(h1);
+    }
+    public String getTruncatedTitle() {
+        return truncate(title);
+    }
+    public String getTruncatedDescription() {
+        return truncate(description);
+    }
+
+    private static String truncate(String value) {
+        if (value == null) return "";
+        if (value.length() <= 200) return value;
+        return value.substring(0, 200) + "...";
+    }
 }

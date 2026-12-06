@@ -1,6 +1,8 @@
 # Анализатор страниц (Java)
 
 [![hexlet-check](https://github.com/AlenaMende/java-project-72/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/AlenaMende/java-project-72/actions)
+[![Java CI](https://github.com/AlenaMende/java-project-72/actions/workflows/main.yml/badge.svg)](https://github.com/AlenaMende/java-project-72/actions/workflows/main.yml)
+
 ![Coverage](.github/badges/jacoco.svg)
 
 

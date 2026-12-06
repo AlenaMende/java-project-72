@@ -48,6 +48,9 @@
             <tr class="border-b">
                 <td class="p-2">${check.getId()}</td>
                 <td class="p-2">${check.getStatusCode()}</td>
+                <td class="p-2">${check.getTruncatedH1()}</td>
+                <td class="p-2">${check.getTruncatedTitle()}</td>
+                <td class="p-2">${check.getTruncatedDescription()}</td>
                 <td class="p-2">${check.getCreatedAt().toLocalDateTime().toLocalDate().toString()}</td>
             </tr>
             @endfor
