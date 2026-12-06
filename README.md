@@ -10,7 +10,7 @@
 ## Demo
 Deployed on Render: 
 ```bash
-Available at your primary URL https://java-project-72-gfmk.onrender.com
+https://java-project-72-gfmk.onrender.com
 ```
 
 ## Features
@@ -46,17 +46,22 @@ Available at your primary URL https://java-project-72-gfmk.onrender.com
 
 ### Install and Run
 
-```bash
+
 # Clone the repository
+```bash
 git clone https://github.com/AlenaMende/java-project-72.git
 cd java-project-72/app
+```
 
 # Build styles and distribution
+```bash
 make build
+```
 
 # Start the application
+```bash
 make render-start
-
+```
 
 <details>
 <summary>Автоматические тесты Хекслета</summary>
