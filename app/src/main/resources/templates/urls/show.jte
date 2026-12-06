@@ -32,29 +32,28 @@
 </form>
 
 <!-- Таблица проверок -->
-@if(checks.isEmpty())
-    <p>Проверок пока нет</p>
-@else
-    <table data-test="checks" class="w-full border-collapse">
-        <thead>
-            <tr class="border-b">
-                <th class="text-left p-2">ID</th>
-                <th class="text-left p-2">Код ответа</th>
-                <th class="text-left p-2">Дата создания</th>
-            </tr>
-        </thead>
-        <tbody>
-            @for(var check : checks)
-            <tr class="border-b">
-                <td class="p-2">${check.getId()}</td>
-                <td class="p-2">${check.getStatusCode()}</td>
-                <td class="p-2">${check.getTruncatedH1()}</td>
-                <td class="p-2">${check.getTruncatedTitle()}</td>
-                <td class="p-2">${check.getTruncatedDescription()}</td>
-                <td class="p-2">${check.getCreatedAt().toLocalDateTime().toLocalDate().toString()}</td>
-            </tr>
-            @endfor
-        </tbody>
-    </table>
-@endif
+<table data-test="checks" class="w-full border-collapse">
+    <thead>
+        <tr class="border-b">
+            <th class="text-left p-2">ID</th>
+            <th class="text-left p-2">Код ответа</th>
+            <th class="text-left p-2">h1</th>
+            <th class="text-left p-2">title</th>
+            <th class="text-left p-2">description</th>
+            <th class="text-left p-2">Дата создания</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for(var check : checks)
+        <tr class="border-b">
+            <td class="p-2">${check.getId()}</td>
+            <td class="p-2">${check.getStatusCode()}</td>
+            <td class="p-2">${check.getTruncatedH1()}</td>
+            <td class="p-2">${check.getTruncatedTitle()}</td>
+            <td class="p-2">${check.getTruncatedDescription()}</td>
+            <td class="p-2">${check.getCreatedAt().toLocalDateTime().toLocalDate().toString()}</td>
+        </tr>
+        @endfor
+    </tbody>
+</table>
 `)
