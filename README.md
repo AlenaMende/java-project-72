@@ -47,21 +47,22 @@ https://java-project-72-gfmk.onrender.com
 ### Install and Run
 
 
-# Clone the repository
+### Clone the repository
 ```bash
 git clone https://github.com/AlenaMende/java-project-72.git
 cd java-project-72/app
 ```
 
-# Build styles and distribution
+### Build styles and distribution
 ```bash
 make build
 ```
 
-# Start the application
+### Start the application
 ```bash
 make render-start
 ```
+---
 
 <details>
 <summary>Автоматические тесты Хекслета</summary>
