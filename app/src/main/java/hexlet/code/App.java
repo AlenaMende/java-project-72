@@ -3,16 +3,9 @@ package hexlet.code;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import hexlet.code.repository.BaseRepository;
-import hexlet.code.model.Url;
-import hexlet.code.repository.UrlRepository;
-import hexlet.code.util.UrlParser;
-import hexlet.code.model.UrlCheck;
-import hexlet.code.repository.UrlCheckRepository;
-import hexlet.code.util.HtmlParser;
+import hexlet.code.controller.UrlController;
 import io.javalin.Javalin;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import kong.unirest.Unirest;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -31,14 +24,9 @@ import io.javalin.http.Context;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
-import java.util.HashMap;
 
-import static hexlet.code.util.UrlParser.normalizeUrl;
-
+@Slf4j
 public class App {
-
-    private static final Logger log = LoggerFactory.getLogger(App.class);
 
     private static final Path TEMPLATES_PATH = Path.of("src", "main", "resources", "templates");
     private static final Path STATIC_PATH = Path.of("src", "main", "resources", "static");
@@ -100,111 +88,11 @@ public class App {
                 config.jetty.port = 7070;
             }
 
-            config.routes.get("/", ctx -> {
-                ctx.render("index.jte", Map.of("flashMessage", takeFlash(ctx)));
-            });
-
-            config.routes.post("/urls", ctx -> {
-                var input = ctx.formParam("url");
-                String normalized;
-                try {
-                    normalized = normalizeUrl(input);
-                } catch (Exception e) {
-                    ctx.status(422);
-                    ctx.render("index.jte", java.util.Map.of(
-                            "flashMessage", "Некорректный URL",
-                            "flashType", "error"
-                    ));
-                    return;
-                }
-
-                var repo = new UrlRepository();
-                var existing = repo.findByName(normalized);
-                if (existing.isPresent()) {
-                    ctx.sessionAttribute("flash", "Страница уже существует");
-                    ctx.redirect("/urls/" + existing.get().getId());
-                    return;
-                }
-
-                var url = new Url(normalized);
-                repo.save(url);
-                ctx.sessionAttribute("flash", "Страница успешно добавлена");
-                ctx.redirect("/urls/" + url.getId());
-            });
-
-            config.routes.get("/urls", ctx -> {
-                var urlRepo = new UrlRepository();
-                var checkRepo = new UrlCheckRepository();
-                var urls = urlRepo.findAll();
-
-                var latestChecks = new HashMap<Long, UrlCheck>();
-                for (var url : urls) {
-                    checkRepo.findLatestByUrlId(url.getId())
-                            .ifPresent(check -> latestChecks.put(url.getId(), check));
-                }
-
-                ctx.render("urls/index.jte", Map.of(
-                        "urls", urls,
-                        "latestChecks", latestChecks,
-                        "flashMessage", takeFlash(ctx)
-                ));
-            });
-
-            config.routes.get("/urls/{id}", ctx -> {
-                var id = ctx.pathParamAsClass("id", Long.class).get();
-                var url = new UrlRepository().findById(id);
-                if (url.isEmpty()) {
-                    ctx.status(404).result("Not found");
-                    return;
-                }
-                var checks = new UrlCheckRepository().findByUrlId(id);
-                ctx.render("urls/show.jte", Map.of(
-                        "url", url.get(),
-                        "checks", checks,
-                        "flashMessage", takeFlash(ctx)
-                ));
-            });
-
-            config.routes.post("/urls/{id}/checks", ctx -> {
-                var urlId = ctx.pathParamAsClass("id", Long.class).get();
-                var urlRepo = new UrlRepository();
-                var urlOpt = urlRepo.findById(urlId);
-
-                if (urlOpt.isEmpty()) {
-                    ctx.status(404).result("Not found");
-                    return;
-                }
-
-                var url = urlOpt.get();
-                var checkRepo = new UrlCheckRepository();
-
-                try {
-                    var response = Unirest.get(url.getName()).asString();
-                    var statusCode = response.getStatus();
-
-                    if (statusCode >= 400) {
-                        ctx.sessionAttribute("flash", "Произошла ошибка при проверке");
-                        ctx.redirect("/urls/" + urlId);
-                        return;
-                    }
-
-                    var parsed = HtmlParser.parse(response.getBody());
-                    var check = new UrlCheck();
-                    check.setUrlId(urlId);
-                    check.setStatusCode(statusCode);
-                    check.setTitle(parsed.getTitle());
-                    check.setH1(parsed.getH1());
-                    check.setDescription(parsed.getDescription());
-                    checkRepo.save(check);
-
-                    ctx.sessionAttribute("flash", "Страница успешно проверена");
-                    ctx.redirect("/urls/" + urlId);
-                } catch (Exception e) {
-                    log.error("Check failed for url {}", urlId, e);
-                    ctx.sessionAttribute("flash", "Произошла ошибка при проверке");
-                    ctx.redirect("/urls/" + urlId);
-                }
-            });
+            config.routes.get("/", UrlController::index);
+            config.routes.get("/urls", UrlController::list);
+            config.routes.post("/urls", UrlController::create);
+            config.routes.get("/urls/{id}", UrlController::show);
+            config.routes.post("/urls/{id}/checks", UrlController::check);
         });
     }
 

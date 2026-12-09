@@ -1,6 +1,8 @@
 package hexlet.code.model;
 
-import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 public class UrlCheck {
 
@@ -10,7 +12,7 @@ public class UrlCheck {
     private String h1;
     private String description;
     private Long urlId;
-    private Timestamp createdAt;
+    private Instant createdAt;
 
     public Long getId() {
         return id;
@@ -60,11 +62,11 @@ public class UrlCheck {
         this.urlId = urlId;
     }
 
-    public Timestamp getCreatedAt() {
+    public Instant getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Timestamp createdAt) {
+    public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 
@@ -82,5 +84,9 @@ public class UrlCheck {
         if (value == null) return "";
         if (value.length() <= 200) return value;
         return value.substring(0, 200) + "...";
+    }
+
+    public LocalDate getCreatedDate() {
+        return createdAt == null ? null : createdAt.atZone(ZoneId.systemDefault()).toLocalDate();
     }
 }

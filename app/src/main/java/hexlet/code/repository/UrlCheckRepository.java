@@ -5,6 +5,7 @@ import hexlet.code.model.UrlCheck;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,7 +22,7 @@ public class UrlCheckRepository extends BaseRepository {
             stmt.setString(3, check.getTitle());
             stmt.setString(4, check.getH1());
             stmt.setString(5, check.getDescription());
-            stmt.setTimestamp(6, new Timestamp(System.currentTimeMillis()));
+            stmt.setTimestamp(6, Timestamp.from(Instant.now()));
             stmt.executeUpdate();
 
             try (var keys = stmt.getGeneratedKeys()) {
@@ -69,7 +70,7 @@ public class UrlCheckRepository extends BaseRepository {
         check.setTitle(rs.getString("title"));
         check.setH1(rs.getString("h1"));
         check.setDescription(rs.getString("description"));
-        check.setCreatedAt(rs.getTimestamp("created_at"));
+        check.setCreatedAt(rs.getTimestamp("created_at").toInstant());
         return check;
     }
 }

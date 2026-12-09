@@ -1,5 +1,4 @@
 plugins {
-    id("java")
     application
     jacoco
     id("org.sonarqube") version "7.6.0.18749"
@@ -28,6 +27,8 @@ dependencies {
     implementation("org.jsoup:jsoup:1.18.3")
     runtimeOnly("com.h2database:h2:2.3.232")
     runtimeOnly("org.postgresql:postgresql:42.7.4")
+    compileOnly("org.projectlombok:lombok:1.18.36")
+    annotationProcessor("org.projectlombok:lombok:1.18.36")
 }
 
 application {

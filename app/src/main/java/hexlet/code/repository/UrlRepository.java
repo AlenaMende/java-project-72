@@ -4,6 +4,7 @@ import hexlet.code.model.Url;
 
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -16,7 +17,7 @@ public class UrlRepository extends BaseRepository {
         try (var conn = dataSource.getConnection();
              var stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, url.getName());
-            stmt.setTimestamp(2, new Timestamp(System.currentTimeMillis()));
+            stmt.setTimestamp(2, Timestamp.from(Instant.now()));
             stmt.executeUpdate();
 
             try (var keys = stmt.getGeneratedKeys()) {
@@ -71,7 +72,7 @@ public class UrlRepository extends BaseRepository {
     private Url toUrl (java.sql.ResultSet rs) throws SQLException {
         var url = new Url(rs.getString("name"));
         url.setId(rs.getLong("id"));
-        url.setCreatedAt(rs.getTimestamp("created_at"));
+        url.setCreatedAt(rs.getTimestamp("created_at").toInstant());
         return url;
     }
 }

@@ -20,7 +20,7 @@
         </tr>
         <tr class="border-b">
             <td class="p-2 font-medium">Дата создания</td>
-            <td class="p-2">${url.getCreatedAt().toLocalDateTime().toLocalDate().toString()}</td>
+            <td class="p-2">${url.getCreatedDate().toString()}</td>
         </tr>
     </tbody>
 </table>
@@ -51,7 +51,7 @@
             <td class="p-2">${check.getTruncatedH1()}</td>
             <td class="p-2">${check.getTruncatedTitle()}</td>
             <td class="p-2">${check.getTruncatedDescription()}</td>
-            <td class="p-2">${check.getCreatedAt().toLocalDateTime().toLocalDate().toString()}</td>
+            <td class="p-2">${check.getCreatedDate().toString()}</td>
         </tr>
         @endfor
     </tbody>

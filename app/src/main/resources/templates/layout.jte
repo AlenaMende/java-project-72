@@ -15,6 +15,8 @@
     <nav class="bg-gray-800 text-white p-4">
         <div class="container mx-auto">
             <a href="/" class="text-xl font-bold">Анализатор страниц</a>
+            <a href="/" class="hover:underline">Главная</a>
+            <a href="/urls" class="hover:underline">Сайты</a>
         </div>
     </nav>
     <main class="container mx-auto p-4">

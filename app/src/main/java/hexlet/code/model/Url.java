@@ -1,12 +1,14 @@
 package hexlet.code.model;
 
-import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 public class Url {
 
     private Long id;
     private String name;
-    private Timestamp createdAt;
+    private Instant createdAt;
 
     public Url(String name) {
         this.name = name;
@@ -28,12 +30,16 @@ public class Url {
         this.name = name;
     }
 
-    public Timestamp getCreatedAt() {
+    public Instant getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(Timestamp createdAt) {
+    public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDate getCreatedDate() {
+        return createdAt == null ? null : createdAt.atZone(ZoneId.systemDefault()).toLocalDate();
     }
 }
 
